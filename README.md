@@ -61,3 +61,41 @@ const highExpenses = transactions
 
 console.log(`Total Balance: $${totalBalance}`);
 console.log("High Expenses:", highExpenses);
+
+
+
+///////
+if (!Array.prototype.myFilter) {
+  Array.prototype.myFilter = function (callback, thisArg) {
+    // 1. Ensure the method is called on a valid object (not null/undefined)
+    if (this == null) {
+      throw new TypeError("Array.prototype.myFilter called on null or undefined");
+    }
+
+    // 2. Ensure the callback is a function
+    if (typeof callback !== "function") {
+      throw new TypeError(callback + " is not a function");
+    }
+
+    // 3. Convert 'this' to an Object and handle sparse arrays
+    const O = Object(this);
+    const len = O.length >>> 0; // Ensures length is a positive integer
+    const result = [];
+
+    // 4. Loop through array indices
+    for (let i = 0; i < len; i++) {
+      // Check if the property exists (handles sparse arrays with empty slots)
+      if (i in O) {
+        const element = O[i];
+
+        // 5. Call the callback passing (element, index, originalArray)
+        // Set 'this' context using callback.call() if thisArg is provided
+        if (callback.call(thisArg, element, i, O)) {
+          result.push(element);
+        }
+      }
+    }
+
+    return result;
+  };
+}
