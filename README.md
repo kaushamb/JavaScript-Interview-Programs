@@ -99,3 +99,40 @@ if (!Array.prototype.myFilter) {
     return result;
   };
 }
+
+////////
+
+const numbers = [10, 20, 30, 40];
+
+// With initialValue = 0
+const sum = numbers.myReduce((acc, curr) => acc + curr, 0);
+console.log(sum); // Output: 100
+
+// Without initialValue (uses numbers[0] as initial accumulator)
+const sumNoInitial = numbers.myReduce((acc, curr) => acc + curr);
+console.log(sumNoInitial); // Output: 100
+
+const people = [
+  { name: 'Alice', role: 'Admin' },
+  { name: 'Bob', role: 'User' },
+  { name: 'Charlie', role: 'Admin' }
+];
+
+const groupedByRole = people.myReduce((acc, person) => {
+  const role = person.role;
+  if (!acc[role]) {
+    acc[role] = [];
+  }
+  acc[role].push(person);
+  return acc;
+}, {});
+
+console.log(groupedByRole);
+/*
+Output:
+{
+  Admin: [ { name: 'Alice', role: 'Admin' }, { name: 'Charlie', role: 'Admin' } ],
+  User: [ { name: 'Bob', role: 'User' } ]
+}
+*/
+//
