@@ -135,4 +135,138 @@ Output:
   User: [ { name: 'Bob', role: 'User' } ]
 }
 */
+/////
+
+class MyPromise {
+  // Promise states
+  static PENDING = 'pending';
+  static FULFILLED = 'fulfilled';
+  static REJECTED = 'rejected';
+
+  constructor(executor) {
+    this.state = MyPromise.PENDING;
+    this.value = undefined;
+    this.reason = undefined;
+    
+    // Store callbacks for async resolution
+    this.onFulfilledCallbacks = [];
+    this.onRejectedCallbacks = [];
+
+    const resolve = (value) => {
+      // Handle resolving with another MyPromise instance
+      if (value instanceof MyPromise) {
+        return value.then(resolve, reject);
+      }
+
+      if (this.state === MyPromise.PENDING) {
+        // Queue state change to ensure microtask-like async execution
+        queueMicrotask(() => {
+          if (this.state !== MyPromise.PENDING) return;
+          this.state = MyPromise.FULFILLED;
+          this.value = value;
+          this.onFulfilledCallbacks.forEach((cb) => cb(this.value));
+        });
+      }
+    };
+
+    const reject = (reason) => {
+      if (this.state === MyPromise.PENDING) {
+        queueMicrotask(() => {
+          if (this.state !== MyPromise.PENDING) return;
+          this.state = MyPromise.REJECTED;
+          this.reason = reason;
+          this.onRejectedCallbacks.forEach((cb) => cb(this.reason));
+        });
+      }
+    };
+
+    try {
+      executor(resolve, reject);
+    } catch (error) {
+      reject(error);
+    }
+  }
+
+  then(onFulfilled, onRejected) {
+    // Default handlers to pass values down the chain if not provided
+    onFulfilled = typeof onFulfilled === 'function' ? onFulfilled : (v) => v;
+    onRejected =
+      typeof onRejected === 'function'
+        ? onRejected
+        : (err) => {
+            throw err;
+          };
+
+    // .then() returns a new promise for method chaining
+    return new MyPromise((resolve, reject) => {
+      const handleFulfilled = () => {
+        try {
+          const result = onFulfilled(this.value);
+          resolve(result);
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      const handleRejected = () => {
+        try {
+          const result = onRejected(this.reason);
+          resolve(result);
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      if (this.state === MyPromise.FULFILLED) {
+        queueMicrotask(handleFulfilled);
+      } else if (this.state === MyPromise.REJECTED) {
+        queueMicrotask(handleRejected);
+      } else if (this.state === MyPromise.PENDING) {
+        this.onFulfilledCallbacks.push(handleFulfilled);
+        this.onRejectedCallbacks.push(handleRejected);
+      }
+    });
+  }
+
+  catch(onRejected) {
+    return this.then(null, onRejected);
+  }
+
+  // --- Static Helper Methods ---
+
+  static resolve(value) {
+    if (value instanceof MyPromise) return value;
+    return new MyPromise((resolve) => resolve(value));
+  }
+
+  static reject(reason) {
+    return new MyPromise((_, reject) => reject(reason));
+  }
+
+  static all(promises) {
+    return new MyPromise((resolve, reject) => {
+      const results = [];
+      let completedCount = 0;
+
+      if (promises.length === 0) {
+        return resolve([]);
+      }
+
+      promises.forEach((p, index) => {
+        MyPromise.resolve(p)
+          .then((value) => {
+            results[index] = value;
+            completedCount++;
+            if (completedCount === promises.length) {
+              resolve(results);
+            }
+          })
+          .catch(reject);
+      });
+    });
+  }
+}
+
+
+
 //
