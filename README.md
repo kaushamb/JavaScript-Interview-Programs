@@ -1,22 +1,44 @@
-# JavaScript-Interview-Programs
+# JavaScript Interview Programs
 
-function outerFuntion(){
-   let counter=0;
-   function innerfunction(){
-      count++
-   }
-   return innerfunction;
+Hand-written solutions to common JavaScript interview questions, from closures and debouncing to polyfills and a custom Promise implementation.
+
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)
+
+## Contents
+
+1. [Closures](#closures)
+2. [Debounce](#debounce)
+3. [Array methods: reduce, filter and map](#array-methods-reduce-filter-and-map)
+4. [Polyfill: Array.prototype.filter](#polyfill-arrayprototypefilter)
+5. [Polyfill: Array.prototype.reduce](#polyfill-arrayprototypereduce)
+6. [Custom Promise implementation](#custom-promise-implementation)
+
+## Closures
+
+A function that remembers its outer variables. Each call to `callThis()` increments the private `counter`.
+
+```javascript
+function outerFunction() {
+  let counter = 0;
+  function innerFunction() {
+    counter++;
+    return counter;
+  }
+  return innerFunction;
 }
 
-let callthis= outerFunction();
+const callThis = outerFunction();
 
-console.log(callthis());//1
-console.log(callthis());//2
-console.log(callthis());//3
+console.log(callThis()); // 1
+console.log(callThis()); // 2
+console.log(callThis()); // 3
+```
 
+## Debounce
 
-///////////////////////////////////
+Delays a function until the user stops triggering it for `delayMs` milliseconds, which is useful for search inputs and resize handlers.
 
+```javascript
 function debounce(fn, delayMs) {
   let timerId;
 
@@ -38,10 +60,14 @@ const handleSearchInput = debounce((searchTerm) => {
 
 // Simulating fast typing:
 handleSearchInput("J");
-handleSearchInput("Java"); 
+handleSearchInput("Java");
+```
 
-//////////////////////////////////
+## Array methods: reduce, filter and map
 
+Calculating a net balance and listing high expenses from a list of transactions.
+
+```javascript
 const transactions = [
   { type: "income", amount: 2500, category: "Salary" },
   { type: "expense", amount: 120, category: "Groceries" },
@@ -61,10 +87,13 @@ const highExpenses = transactions
 
 console.log(`Total Balance: $${totalBalance}`);
 console.log("High Expenses:", highExpenses);
+```
 
+## Polyfill: Array.prototype.filter
 
+A spec-style `myFilter` that validates input, handles sparse arrays and supports `thisArg`.
 
-///////
+```javascript
 if (!Array.prototype.myFilter) {
   Array.prototype.myFilter = function (callback, thisArg) {
     // 1. Ensure the method is called on a valid object (not null/undefined)
@@ -99,8 +128,46 @@ if (!Array.prototype.myFilter) {
     return result;
   };
 }
+```
 
-////////
+## Polyfill: Array.prototype.reduce
+
+A `myReduce` implementation, with examples for summing numbers (with and without an initial value) and grouping objects by a key.
+
+```javascript
+if (!Array.prototype.myReduce) {
+  Array.prototype.myReduce = function (callback, initialValue) {
+    if (this == null) {
+      throw new TypeError("Array.prototype.myReduce called on null or undefined");
+    }
+    if (typeof callback !== "function") {
+      throw new TypeError(callback + " is not a function");
+    }
+
+    const O = Object(this);
+    const len = O.length >>> 0;
+    let i = 0;
+    let acc;
+
+    if (arguments.length >= 2) {
+      acc = initialValue;
+    } else {
+      // No initial value: use the first existing element
+      while (i < len && !(i in O)) i++;
+      if (i >= len) {
+        throw new TypeError("Reduce of empty array with no initial value");
+      }
+      acc = O[i++];
+    }
+
+    for (; i < len; i++) {
+      if (i in O) {
+        acc = callback(acc, O[i], i, O);
+      }
+    }
+    return acc;
+  };
+}
 
 const numbers = [10, 20, 30, 40];
 
@@ -135,8 +202,13 @@ Output:
   User: [ { name: 'Bob', role: 'User' } ]
 }
 */
-/////
+```
 
+## Custom Promise implementation
+
+A `MyPromise` class with pending, fulfilled and rejected states, chainable `then` and `catch`, microtask scheduling, and static `resolve`, `reject` and `all`.
+
+```javascript
 class MyPromise {
   // Promise states
   static PENDING = 'pending';
@@ -266,7 +338,8 @@ class MyPromise {
     });
   }
 }
+```
 
+---
 
-
-//
+Built by [Kaushamb Tiwari](https://github.com/kaushamb) · [LinkedIn](https://www.linkedin.com/in/kaushamb-tiwari-167004129/)
